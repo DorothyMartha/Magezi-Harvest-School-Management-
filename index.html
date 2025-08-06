@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magezi Harvest FAQs</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Define CSS Variables for the palette for easier use */
+        :root {
+            --ebony-clay: #212a39;
+            --blue-ribbon: #0e68e8;
+            --perano: #99c2ef;
+            --torea-bay: #0d468f;
+            --polo-blue: #7ea1ca;
+            --cornflower-blue-light: #569cf4; /* Using a distinct name for clarity */
+            --cornflower-blue-dark: #408bf2; /* Using a distinct name for clarity */
+            --catalina-blue: #042b70;
+            --cobalt: #0444ae;
+            --corduroy: #546464;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F8FAFC; /* Keeping a very light background for overall cleanliness */
+            color: var(--ebony-clay); /* Dark text for readability */
+            line-height: 1.7;
+        }
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        .header {
+            background-color: var(--catalina-blue); /* Deep blue for header */
+            color: #FFFFFF;
+            padding: 3rem 2rem; /* Reverted padding as logo is removed */
+            text-align: center;
+            border-bottom-left-radius: 1.5rem;
+            border-bottom-right-radius: 1.5rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            margin-bottom: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        /* Removed .header img styles as logo is removed */
+        .header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.025em;
+        }
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .search-bar {
+            margin-top: 2rem;
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+        .search-bar input {
+            width: 100%;
+            max-width: 500px;
+            padding: 0.75rem 1.25rem;
+            border: 2px solid var(--polo-blue);
+            border-radius: 9999px; /* Fully rounded */
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+            color: var(--ebony-clay);
+            background-color: #FFFFFF;
+        }
+        .search-bar input:focus {
+            border-color: var(--blue-ribbon);
+            box-shadow: 0 0 0 3px rgba(14, 104, 232, 0.2);
+        }
+
+        .faq-section {
+            background-color: #FFFFFF;
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+            display: grid;
+            grid-template-columns: 1fr; /* Single column by default */
+            gap: 2rem; /* Gap between columns */
+        }
+
+        /* Two columns for medium and larger screens */
+        @media (min-width: 768px) {
+            .faq-section {
+                grid-template-columns: repeat(2, 1fr); /* Two equal columns */
+            }
+        }
+
+        .faq-item {
+            margin-bottom: 0; /* Remove bottom margin as grid handles spacing */
+            border-bottom: 1px solid var(--polo-blue); /* Subtle blue border */
+            padding-bottom: 1.25rem;
+        }
+        .faq-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        /* Ensure last items in each column don't have a bottom border */
+        @media (min-width: 768px) {
+            .faq-item:nth-last-child(1),
+            .faq-item:nth-last-child(2) { /* For the last two items in a 2-column layout */
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+            .faq-item:nth-last-child(1):nth-child(odd), /* If last item is odd, it's in the first column */
+            .faq-item:nth-last-child(2):nth-child(even) { /* If second to last is even, it's in the second column */
+                border-bottom: none;
+                padding-bottom: 0;
+            }
+        }
+
+        .faq-question {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--ebony-clay); /* Dark text for questions */
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 0;
+            transition: color 0.2s ease-in-out;
+        }
+        .faq-question:hover {
+            color: var(--blue-ribbon); /* Vibrant blue on hover */
+        }
+        .faq-question .icon {
+            margin-right: 0.75rem;
+            color: var(--blue-ribbon); /* Icon color */
+            font-size: 1.2rem;
+        }
+        .faq-question .arrow {
+            margin-left: auto; /* Pushes arrow to the right */
+            font-size: 1.5rem;
+            transition: transform 0.3s ease-in-out;
+        }
+        .faq-question.active .arrow {
+            transform: rotate(90deg);
+        }
+        .faq-answer {
+            font-size: 1.05rem;
+            color: var(--corduroy); /* Softer gray for answers */
+            padding-top: 0.5rem;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out, padding-top 0.4s ease-in-out;
+        }
+        .faq-answer.open {
+            max-height: 500px; /* Sufficiently large to reveal content */
+            padding-top: 1rem;
+        }
+        .contact-info {
+            background-color: var(--perano); /* Light blue for contact section */
+            padding: 2rem;
+            margin-top: 2.5rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        .contact-info h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--catalina-blue); /* Deep blue for contact heading */
+            margin-bottom: 1.25rem;
+        }
+        .contact-info p {
+            margin-bottom: 0.6rem;
+            font-size: 1.05rem;
+            color: var(--ebony-clay);
+        }
+        .contact-info a {
+            color: var(--blue-ribbon); /* Vibrant blue for links */
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.2s ease-in-out;
+        }
+        .contact-info a:hover {
+            color: var(--cornflower-blue-dark); /* Darker cornflower blue on hover */
+            text-decoration: underline;
+        }
+        .footer {
+            text-align: center;
+            padding: 2.5rem 2rem;
+            margin-top: 2.5rem;
+            font-size: 0.9rem;
+            color: var(--corduroy); /* Gray for footer text */
+        }
+
+        /* Back to Top Button */
+        #backToTopBtn {
+            display: none; /* Hidden by default */
+            position: fixed; /* Fixed position */
+            bottom: 20px; /* Place at the bottom */
+            right: 30px; /* Place at the right */
+            z-index: 99; /* Make sure it's above other content */
+            border: none; /* Remove borders */
+            outline: none; /* Remove outline */
+            background-color: var(--blue-ribbon); /* Set a background color */
+            color: white; /* Text color */
+            cursor: pointer; /* Add a mouse pointer on hover */
+            padding: 15px; /* Some padding */
+            border-radius: 50%; /* Rounded corners */
+            font-size: 1.5rem; /* Increase font size */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease-in-out, transform 0.3s ease-in-out;
+        }
+
+        #backToTopBtn:hover {
+            background-color: var(--cornflower-blue-dark); /* Darker blue on hover */
+            transform: translateY(-3px); /* Slight lift on hover */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            .header p {
+                font-size: 1.1rem;
+            }
+            .faq-question {
+                font-size: 1.25rem;
+            }
+            .faq-answer {
+                font-size: 0.95rem;
+            }
+            .container {
+                padding: 1rem;
+            }
+            .faq-section, .contact-info {
+                padding: 1.5rem;
+            }
+            .search-bar input {
+                padding: 0.6rem 1rem;
+                font-size: 0.9rem;
+            }
+            #backToTopBtn {
+                padding: 12px;
+                font-size: 1.2rem;
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <!-- Company Logo removed -->
+            <h1>Frequently Asked Questions</h1>
+            <p>Your comprehensive guide to understanding Magezi Harvest School Management System.</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Search Bar -->
+        <div class="search-bar">
+            <input type="text" id="faqSearch" placeholder="Search FAQs...">
+        </div>
+
+        <div class="faq-section" id="faqSection">
+            <!-- Question 1 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x2753;</span> <!-- Question Mark Icon -->
+                    <span>1. What is Magezi Harvest?</span>
+                    <span class="arrow">&#9658;</span> <!-- Right-pointing triangle -->
+                </div>
+                <p class="faq-answer">Magezi Harvest is a comprehensive software solution designed to help schools efficiently manage their day-to-day administrative, academic, and financial operations. It streamlines processes, enhances communication, and improves overall school management.</p>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F464;</span> <!-- Bust in Silhouette Icon -->
+                    <span>2. Who uses the Magezi Harvest School Management System?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Magezi Harvest is a user role-based system, supporting multiple access levels. The key users include: System Administrators, School Administrators (Headteachers/Directors), Directors of Studies, Accountants & Bursars, Procurement and Stores Officers, School Secretaries, Librarians, Class Teachers, Subject Teachers, Security Department, Wardens and Matrons.</p>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x2699;&#xFE0F;</span> <!-- Gear Icon -->
+                    <span>3. What key features come with Magezi Harvest?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Magezi Harvest offers a wide range of features designed to automate and streamline school operations, including: Student Information Management, Student Report Generation, Employee and Payroll Management, Library Management, Expense Budgeting, Assets Register, Student Fees and Income Management, Purchases and Payments Management, SMS Broadcast, Attendance Tracking, Timetable Scheduling, and SchoolPay Synchronization.</p>
+            </div>
+
+            <!-- Question 4 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F3EB;</span> <!-- School Icon -->
+                    <span>4. Is Magezi Harvest suitable for all types and sizes of schools?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Yes. Magezi Harvest is scalable and adaptable, making it ideal for a variety of educational institutions, including: Pre-primary schools, Primary schools, Secondary schools, and Tertiary institutions.</p>
+            </div>
+
+            <!-- Question 5 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F3D8;&#xFE0F;</span> <!-- Cityscape Icon -->
+                    <span>5. Can the system handle multiple campuses or branches?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Yes. Magezi Harvest supports multi-campus or branch setups, allowing centralized data management and oversight.</p>
+            </div>
+
+            <!-- Question 6 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F4BB;</span> <!-- Laptop Icon -->
+                    <span>6. What kind of training and support is available?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">We provide a dedicated Customer Success Executive team to ensure a smooth onboarding experience. This includes: In-person and online training sessions, Detailed user manuals, Ongoing support and system guidance, and a responsive Help Desk for technical issues or queries.</p>
+            </div>
+
+            <!-- Question 7 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F4CA;</span> <!-- Bar Chart Icon -->
+                    <span>7. What makes Magezi Harvest stand out from other software solutions?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Magezi Harvest stands out due to: Centralized Data Management (supports multi-campus setups), Inter-departmental Connectivity (enhanced collaboration), E-learning (built-in Student Portal with revision materials, quizzes, video lessons, live classes, academic reports, and financial statements), Customizable to Fit Each School's Needs, and a User-Friendly Interface.</p>
+            </div>
+
+            <!-- Question 8 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F4B0;</span> <!-- Money Bag Icon -->
+                    <span>8. What is the pricing model?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Magezi Harvest is free for schools, providing full access to all administrative features. Schools are encouraged to support student access to the Magezi Student Portal by promoting a termly student fee, which unlocks valuable tools such as Academic reports, Financial statements, and Revision content. This model reduces financial pressure on schools while delivering value to learners.</p>
+            </div>
+
+            <!-- Question 9 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F4C8;</span> <!-- Chart with Upwards Trend Icon -->
+                    <span>9. Can the system handle a large number of users at once?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Yes. Magezi Harvest is built on a scalable and robust architecture, supporting many users simultaneously even during high demand periods like results release.</p>
+            </div>
+
+            <!-- Question 10 -->
+            <div class="faq-item">
+                <div class="faq-question">
+                    <span class="icon">&#x1F4B3;</span> <!-- Credit Card Icon -->
+                    <span>10. Does Magezi Harvest allow integration with SchoolPay?</span>
+                    <span class="arrow">&#9658;</span>
+                </div>
+                <p class="faq-answer">Absolutely. Magezi Harvest includes a SchoolPay synchronization feature for real-time payment processing and accurate financial records.</p>
+            </div>
+        </div>
+
+        <div class="contact-info">
+            <h2>Contact Magezi Solutions Ltd</h2>
+            <p>P. O. Box 11442 Kampala | Head Office: Plot 2530 Ggaba Road</p>
+            <p>Tel: +256 200 912 403</p>
+            <p>WhatsApp: +256 788 023 599</p>
+            <p>Website: <a href="http://www.magezi.net" target="_blank">http://www.magezi.net</a></p>
+            <p>Email: <a href="mailto:info@magezi.net">info@magezi.net</a></p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>&copy; 2025 Magezi Solutions Ltd. All rights reserved.</p>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button onclick="topFunction()" id="backToTopBtn" title="Go to top">&#x2191;</button> <!-- Up arrow icon -->
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const faqQuestions = document.querySelectorAll('.faq-question');
+            const faqSearchInput = document.getElementById('faqSearch');
+            const faqItems = document.querySelectorAll('.faq-item');
+            const backToTopBtn = document.getElementById('backToTopBtn');
+
+            // Accordion functionality
+            faqQuestions.forEach(question => {
+                question.addEventListener('click', function() {
+                    const answer = this.nextElementSibling;
+                    const arrow = this.querySelector('.arrow');
+
+                    // Toggle the 'open' class on the answer
+                    answer.classList.toggle('open');
+                    // Toggle the 'active' class on the question to rotate the arrow
+                    this.classList.toggle('active');
+
+                    // Close other open FAQ items
+                    faqQuestions.forEach(otherQuestion => {
+                        if (otherQuestion !== this && otherQuestion.classList.contains('active')) {
+                            otherQuestion.classList.remove('active');
+                            otherQuestion.nextElementSibling.classList.remove('open');
+                        }
+                    });
+                });
+            });
+
+            // Search functionality
+            faqSearchInput.addEventListener('keyup', function() {
+                const searchTerm = faqSearchInput.value.toLowerCase();
+
+                faqItems.forEach(item => {
+                    const questionText = item.querySelector('.faq-question').textContent.toLowerCase();
+                    const answerText = item.querySelector('.faq-answer').textContent.toLowerCase();
+
+                    if (questionText.includes(searchTerm) || answerText.includes(searchTerm)) {
+                        item.style.display = ''; // Show the item
+                    } else {
+                        item.style.display = 'none'; // Hide the item
+                    }
+                });
+            });
+
+            // Back to Top button functionality
+            window.onscroll = function() {
+                scrollFunction();
+            };
+
+            function scrollFunction() {
+                if (document.body.scrollTop > 20 || document.documentElement.scrollTop > 20) {
+                    backToTopBtn.style.display = "block";
+                } else {
+                    backToTopBtn.style.display = "none";
+                }
+            }
+
+            function topFunction() {
+                document.body.scrollTop = 0; // For Safari
+                document.documentElement.scrollTop = 0; // For Chrome, Firefox, IE and Opera
+            }
+
+            // Make topFunction globally accessible
+            window.topFunction = topFunction;
+        });
+    </script>
+</body>
+</html>
